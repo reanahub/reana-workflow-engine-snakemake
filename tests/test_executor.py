@@ -132,6 +132,27 @@ def test_run_job_does_not_report_submission_callback_failure(
     executor.report_job_error.assert_not_called()
 
 
+@pytest.mark.parametrize("resource", ["htcondor_max_runtime", "slurm_time"])
+@pytest.mark.parametrize("value", [120, "120"])
+@patch("reana_workflow_engine_snakemake.executor.publish_job_submission")
+@patch("reana_workflow_engine_snakemake.executor.publish_workflow_start")
+def test_run_job_accepts_numeric_time_limits(
+    publish_workflow_start, publish_job_submission, value, resource
+):
+    """Test that time limits can be written with or without quotes."""
+    executor = Executor.__new__(Executor)
+    executor.publisher = Mock()
+    executor.rjc_api_client = Mock()
+    executor.rjc_api_client.submit.return_value = {"job_id": "job-id"}
+    executor.report_job_submission = Mock()
+    job = make_shell_job()
+    job.resources = {resource: value}
+
+    executor.run_job(job)
+
+    assert executor.rjc_api_client.submit.call_args.kwargs[resource] == "120"
+
+
 def make_cancel_executor():
     """Build an executor whose job-controller client has the real interface."""
     executor = Executor.__new__(Executor)

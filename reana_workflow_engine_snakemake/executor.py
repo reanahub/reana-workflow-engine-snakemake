@@ -160,7 +160,9 @@ class Executor(RemoteExecutor):
             "kubernetes_job_timeout": job.resources.get("kubernetes_job_timeout"),
             "voms_proxy": job.resources.get("voms_proxy", False),
             "rucio": job.resources.get("rucio", False),
-            "htcondor_max_runtime": job.resources.get("htcondor_max_runtime", ""),
+            "htcondor_max_runtime": _str_resource(
+                job.resources.get("htcondor_max_runtime", "")
+            ),
             "htcondor_accounting_group": job.resources.get(
                 "htcondor_accounting_group", ""
             ),
@@ -175,7 +177,7 @@ class Executor(RemoteExecutor):
             ),
             "htcondor_requirements": job.resources.get("htcondor_requirements"),
             "slurm_partition": job.resources.get("slurm_partition"),
-            "slurm_time": job.resources.get("slurm_time"),
+            "slurm_time": _str_resource(job.resources.get("slurm_time")),
             "c4p_cpu_cores": _str_resource(job.resources.get("c4p_cpu_cores")),
             "c4p_memory_limit": _str_resource(job.resources.get("c4p_memory_limit")),
             "c4p_additional_requirements": job.resources.get(
