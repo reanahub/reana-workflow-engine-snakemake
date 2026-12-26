@@ -140,7 +140,7 @@ class Executor(RemoteExecutor):
             # Snakemake appends its own log guidance to the message.
             self.report_job_error(SubmittedJobInfo(job=job), msg=f"{message} ")
             self.publisher.publish_workflow_status(
-                workflow_uuid, RunStatus.failed.value, message=message
+                workflow_uuid, RunStatus.failed.value, logs=message
             )
             return
 

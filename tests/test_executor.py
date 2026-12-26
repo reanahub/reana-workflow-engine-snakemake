@@ -85,7 +85,7 @@ def test_run_job_reports_unsupported_rule(publish_workflow_start, directive):
     publish = executor.publisher.publish_workflow_status
     publish.assert_called_once()
     assert publish.call_args.args == ("default", RunStatus.failed.value)
-    message = publish.call_args.kwargs["message"]
+    message = publish.call_args.kwargs["logs"]
     assert job.name in message
     assert "shell" in message
     assert executor.report_job_error.call_args.kwargs["msg"].strip() == message
