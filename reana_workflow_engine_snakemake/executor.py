@@ -135,12 +135,16 @@ class Executor(RemoteExecutor):
             workflow_uuid=workflow_uuid, publisher=self.publisher, job=job
         )
         log.info(f"Job '{job.name}' received, command: {job.shellcmd}")
-        container_image = self._get_container_image(job)
         if not job.is_shell:
-            if job.is_run:
-                log.error("Python code execution is not supported yet.")
+            message = f"Rule '{job.name}' needs a shell directive to run on REANA."
+            # Snakemake appends its own log guidance to the message.
+            self.report_job_error(SubmittedJobInfo(job=job), msg=f"{message} ")
+            self.publisher.publish_workflow_status(
+                workflow_uuid, RunStatus.failed.value, message=message
+            )
             return
 
+        container_image = self._get_container_image(job)
         job_request_body = {
             "workflow_uuid": workflow_uuid,
             "image": container_image,
