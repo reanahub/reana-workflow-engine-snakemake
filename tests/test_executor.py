@@ -61,6 +61,36 @@ class TestBuildJobName:
         assert "fileno=22" in result
 
 
+@pytest.mark.parametrize("directive", ["run", "script"])
+@patch("reana_workflow_engine_snakemake.executor.publish_workflow_start")
+def test_run_job_reports_unsupported_rule(publish_workflow_start, directive):
+    """Notify Snakemake and REANA when a rule cannot be submitted."""
+    executor = Executor.__new__(Executor)
+    executor.publisher = Mock()
+    executor.rjc_api_client = Mock()
+    executor.report_job_error = Mock()
+    executor.report_job_submission = Mock()
+    job = make_shell_job()
+    job.is_shell = False
+    job.shellcmd = None
+    job.is_run = directive == "run"
+    job.is_script = directive == "script"
+
+    executor.run_job(job)
+
+    executor.rjc_api_client.submit.assert_not_called()
+    executor.report_job_submission.assert_not_called()
+    executor.report_job_error.assert_called_once()
+    assert executor.report_job_error.call_args.args[0].job is job
+    publish = executor.publisher.publish_workflow_status
+    publish.assert_called_once()
+    assert publish.call_args.args == ("default", RunStatus.failed.value)
+    message = publish.call_args.kwargs["logs"]
+    assert job.name in message
+    assert "shell" in message
+    assert executor.report_job_error.call_args.kwargs["msg"].strip() == message
+
+
 @patch("reana_workflow_engine_snakemake.executor.publish_workflow_start")
 def test_run_job_reports_submission_failure(publish_workflow_start):
     """Test that an RJC submission failure marks the job and workflow failed."""
