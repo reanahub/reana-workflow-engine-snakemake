@@ -76,7 +76,7 @@ setup(
             "reana_workflow_engine_snakemake.cli:run_snakemake_workflow",
         ]
     },
-    python_requires=">=3.8",
+    python_requires=">=3.12",
     extras_require=extras_require,
     classifiers=[
         "Development Status :: 3 - Alpha",
